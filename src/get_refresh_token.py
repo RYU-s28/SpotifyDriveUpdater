@@ -3,30 +3,41 @@ import os
 from dotenv import load_dotenv
 from spotipy.oauth2 import SpotifyOAuth
 
-load_dotenv()
-
-SCOPE = "playlist-modify-public playlist-modify-private user-read-private"
+SCOPES = "playlist-read-private playlist-modify-private playlist-modify-public user-read-private"
 
 
 def main():
+    load_dotenv()
+
+    client_id = os.getenv("SPOTIPY_CLIENT_ID")
+    client_secret = os.getenv("SPOTIPY_CLIENT_SECRET")
+    redirect_uri = os.getenv("SPOTIPY_REDIRECT_URI")
+
+    missing = [
+        key
+        for key, value in {
+            "SPOTIPY_CLIENT_ID": client_id,
+            "SPOTIPY_CLIENT_SECRET": client_secret,
+            "SPOTIPY_REDIRECT_URI": redirect_uri,
+        }.items()
+        if not value
+    ]
+
+    if missing:
+        raise EnvironmentError(f"Missing environment variables: {', '.join(missing)}")
+
     auth_manager = SpotifyOAuth(
-        client_id=os.getenv("SPOTIPY_CLIENT_ID"),
-        client_secret=os.getenv("SPOTIPY_CLIENT_SECRET"),
-        redirect_uri=os.getenv("SPOTIPY_REDIRECT_URI", "http://127.0.0.1:8888/callback"),
-        scope=SCOPE,
+        client_id=client_id,
+        client_secret=client_secret,
+        redirect_uri=redirect_uri,
+        scope=SCOPES,
         open_browser=True,
-        cache_path=".cache",
     )
 
     token_info = auth_manager.get_access_token(as_dict=True)
-    refresh_token = token_info.get("refresh_token")
 
-    if not refresh_token:
-        raise RuntimeError("No refresh token returned. Delete .cache and run this script again.")
-
-    print("\nYour Spotify refresh token:\n")
-    print(refresh_token)
-    print("\nSave this as SPOTIFY_REFRESH_TOKEN in your .env file or GitHub Actions secrets.")
+    print("\nCopy this value into your .env file or GitHub secret:\n")
+    print(f"SPOTIFY_REFRESH_TOKEN={token_info['refresh_token']}")
 
 
 if __name__ == "__main__":

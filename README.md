@@ -2,51 +2,69 @@
 
 A small Python project that makes your own version of Spotify Daily Drive.
 
-It updates one Spotify playlist with fresh podcast episodes plus your chosen songs. Same playlist link, new content every day.
+It updates one Spotify playlist with:
 
-## Why I made this
+- the newest episodes from podcasts you choose
+- your selected music tracks
+- the same playlist link every time
 
-Spotify Daily Drive was nice because it mixed news/podcasts and music in one playlist. But if it is gone or not available in your region, this project can do something similar using the Spotify Web API.
+Basically, instead of manually searching for news podcasts every morning, this script refreshes the playlist for you.
 
-I mainly wanted a chill daily playlist with Philippine news podcasts and music without having to rebuild it manually every morning.
+## What this project does
 
-## What it does
+SpotifyDriveUpdater can:
 
-- Uses one reusable Spotify playlist
-- Gets the latest episode from the podcast shows you choose
-- Adds your selected Spotify songs
-- Replaces the playlist content every time it runs
-- Can run manually on your computer
-- Can also run automatically every day using GitHub Actions
+- create a playlist if it does not exist yet
+- reuse the same playlist every day
+- get the latest episodes from selected Spotify shows
+- add your chosen songs after the podcast episodes
+- replace the old playlist contents with the new one
+- run manually on your laptop
+- run automatically using GitHub Actions
 
-## Project structure
+## Files included
 
 ```text
 SpotifyDriveUpdater/
-├── .github/workflows/daily-update.yml
+├── README.md
+├── main.py
+├── get_refresh_token.py
+├── requirements.txt
+├── config.example.json
+├── env.example
+├── .env.example
+├── .gitignore
+├── LICENSE
+├── FILES_INCLUDED.txt
 ├── src/
 │   ├── main.py
 │   └── get_refresh_token.py
-├── config.example.json
-├── .env.example
-├── requirements.txt
-├── .gitignore
-├── LICENSE
-└── README.md
+└── .github/
+    └── workflows/
+        └── daily-update.yml
 ```
 
-## What you need
+Note: files and folders starting with a dot, like `.env.example`, `.gitignore`, and `.github`, may be hidden on Mac or Windows. I also included `env.example` without the dot so it is easier to see.
 
-- Python 3.10 or newer
-- A Spotify account
-- A Spotify Developer app
-- Spotify Client ID
-- Spotify Client Secret
-- Spotify Refresh Token
+## Setup
 
-## 1. Create a Spotify app
+### 1. Install requirements
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Create a Spotify Developer App
 
 Go to the Spotify Developer Dashboard and create an app.
+
+Choose:
+
+```text
+Web API
+```
+
+You do not need Web Playback SDK, Android, iOS, or Ads API.
 
 Add this Redirect URI:
 
@@ -54,122 +72,109 @@ Add this Redirect URI:
 http://127.0.0.1:8888/callback
 ```
 
-Then copy your Client ID and Client Secret.
-
-## 2. Install the project
-
-Clone the repo:
-
-```bash
-git clone https://github.com/YOUR_USERNAME/SpotifyDriveUpdater.git
-cd SpotifyDriveUpdater
-```
-
-Install the packages:
-
-```bash
-pip install -r requirements.txt
-```
-
-## 3. Set up your `.env`
+### 3. Create your `.env` file
 
 Copy the example file:
 
 ```bash
-cp .env.example .env
+cp env.example .env
 ```
 
-Edit `.env`:
+Then fill it in:
 
 ```env
 SPOTIPY_CLIENT_ID=your_client_id_here
 SPOTIPY_CLIENT_SECRET=your_client_secret_here
 SPOTIPY_REDIRECT_URI=http://127.0.0.1:8888/callback
-SPOTIFY_REFRESH_TOKEN=your_refresh_token_here
-PLAYLIST_NAME=SpotifyDriveUpdater
+SPOTIFY_REFRESH_TOKEN=leave_empty_for_now
 ```
 
-You will get the refresh token in the next step.
+### 4. Get your refresh token
 
-## 4. Get your Spotify refresh token
-
-Run this once:
+Run:
 
 ```bash
-python src/get_refresh_token.py
+python get_refresh_token.py
 ```
 
-Spotify will ask you to log in and allow the app. After that, the script prints your refresh token.
+Log in with Spotify and approve access.
 
-Copy that token into your `.env` file.
+The script will print your refresh token. Copy it into your `.env` file.
 
-## 5. Add your podcasts and songs
+### 5. Create your config file
 
-Copy the config file:
+Copy the example:
 
 ```bash
 cp config.example.json config.json
 ```
 
-Edit `config.json`:
+Edit it with your own podcast show IDs and Spotify track IDs.
+
+Example:
 
 ```json
 {
   "playlist_name": "SpotifyDriveUpdater",
+  "playlist_description": "My auto-updated news and music playlist.",
+  "max_episodes_per_show": 1,
   "podcast_show_ids": [
-    "your_ph_news_show_id_1",
-    "your_ph_news_show_id_2"
+    "spotify_show_id_here"
   ],
-  "music_track_uris": [
-    "spotify:track:example_track_uri_1",
-    "spotify:track:example_track_uri_2"
-  ],
-  "episodes_per_show": 1
+  "music_track_ids": [
+    "spotify_track_id_here"
+  ]
 }
 ```
 
-### How to get a podcast show ID
+## How to find Spotify IDs
 
-A Spotify show link looks like this:
+Open a podcast show or song in Spotify.
+
+Click:
 
 ```text
-https://open.spotify.com/show/SHOW_ID_HERE
+Share → Copy Spotify URI
 ```
 
-Copy the part after `/show/`.
-
-### How to get a song URI
-
-In Spotify desktop:
-
-1. Right-click a song.
-2. Go to **Share**.
-3. Hold **Alt/Option** if needed.
-4. Click **Copy Spotify URI**.
-
-It should look like this:
+You will get something like:
 
 ```text
+spotify:show:1234567890abcdef
 spotify:track:1234567890abcdef
 ```
 
-## 6. Run it
+Only copy the last part:
+
+```text
+1234567890abcdef
+```
+
+## Run the updater
+
+```bash
+python main.py
+```
+
+or:
 
 ```bash
 python src/main.py
 ```
 
-The script will create or update a playlist named `SpotifyDriveUpdater`.
+It will create or update your playlist.
 
-## Daily auto-update with GitHub Actions
+## Run automatically with GitHub Actions
 
-This repo already has a GitHub Actions workflow:
+This project includes:
 
 ```text
 .github/workflows/daily-update.yml
 ```
 
-Add these secrets in your GitHub repo:
+That file runs the updater once a day.
+
+In your GitHub repo, add these secrets:
 
 ```text
 SPOTIPY_CLIENT_ID
@@ -179,27 +184,10 @@ SPOTIFY_REFRESH_TOKEN
 DAILY_DRIVE_CONFIG_JSON
 ```
 
-For `DAILY_DRIVE_CONFIG_JSON`, paste your whole `config.json` content.
-
-The workflow runs every day at around 6:00 AM Taiwan/Philippines time.
-
-You can also run it manually from the **Actions** tab.
+For `DAILY_DRIVE_CONFIG_JSON`, paste the full content of your `config.json` file.
 
 ## Notes
 
-- This does not download songs or podcast files.
-- It only updates a Spotify playlist using Spotify links/URIs.
-- Some podcasts or tracks may not show up if they are not available in your region.
-- If the playlist updates but some episodes are missing, check the podcast ID or region availability.
+This is not an official Spotify feature. It is just a personal automation project using the Spotify Web API.
 
-## Possible upgrades later
-
-- Shuffle music between podcast episodes
-- Add more than one episode per show
-- Randomize songs from a larger music pool
-- Add a simple web dashboard
-- Add logs showing exactly what was added
-
-## License
-
-MIT License
+Also, podcast availability can depend on your Spotify region. Some shows may not work if they are unavailable in your account region.

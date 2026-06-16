@@ -1,0 +1,18 @@
+These files are included in this repo:
+
+README.md
+main.py
+get_refresh_token.py
+requirements.txt
+config.example.json
+env.example
+.env.example
+.gitignore
+LICENSE
+src/main.py
+src/get_refresh_token.py
+.github/workflows/daily-update.yml
+
+Reminder:
+Files/folders starting with a dot are hidden by default on some systems.
+Examples: .env.example, .gitignore, .github

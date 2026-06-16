@@ -1,10 +1,11 @@
 {
   "playlist_name": "SpotifyDriveUpdater",
+  "playlist_description": "My auto-updated news and music playlist.",
+  "max_episodes_per_show": 1,
   "podcast_show_ids": [
-    "replace_with_spotify_show_id"
+    "spotify_show_id_here"
   ],
-  "music_track_uris": [
-    "spotify:track:replace_with_track_uri"
-  ],
-  "episodes_per_show": 1
+  "music_track_ids": [
+    "spotify_track_id_here"
+  ]
 }

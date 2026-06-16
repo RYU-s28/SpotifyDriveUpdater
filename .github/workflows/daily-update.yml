@@ -1,0 +1,37 @@
+name: SpotifyDriveUpdater Daily Update
+
+on:
+  schedule:
+    # Runs every day at 6:00 AM Taiwan/Philippines time
+    # GitHub Actions uses UTC, so 22:00 UTC = 6:00 AM UTC+8
+    - cron: "0 22 * * *"
+
+  workflow_dispatch:
+
+jobs:
+  update-playlist:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Create config file
+        run: |
+          echo '${{ secrets.DAILY_DRIVE_CONFIG_JSON }}' > config.json
+
+      - name: Run SpotifyDriveUpdater
+        env:
+          SPOTIPY_CLIENT_ID: ${{ secrets.SPOTIPY_CLIENT_ID }}
+          SPOTIPY_CLIENT_SECRET: ${{ secrets.SPOTIPY_CLIENT_SECRET }}
+          SPOTIPY_REDIRECT_URI: ${{ secrets.SPOTIPY_REDIRECT_URI }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: python main.py
