@@ -1,12 +1,11 @@
 {
+    "playlist_id": "2cj6qG0z93X5Jv7z5QyO1v",
   "playlist_name": "My Jam",
   "playlist_description": "Your Daily Drive on Demand.",
   "max_episodes_per_show": 1,
   "podcast_show_ids": [
-    "1Id0UxjLX4msbvofGl6uMX?si=e7cf30ce154c48a8",
-    "1mNsuXfG95Lf76YQeVMuo1?si=ca1c2d93778c46b1"
+    "1Id0UxjLX4msbvofGl6uMX",
+    "1mNsuXfG95Lf76YQeVMuo1"
   ],
-  "music_track_ids": [
-    ""
-  ]
+  "music_track_ids": []
 }

@@ -6,8 +6,7 @@ import spotipy
 from dotenv import load_dotenv
 from spotipy.oauth2 import SpotifyOAuth
 
-SCOPES = "playlist-read-private playlist-modify-private playlist-modify-public user-read-private"
-
+SCOPE = "playlist-modify-public playlist-modify-private user-read-private playlist-read-private"
 
 def load_config() -> dict:
     """Load config from GitHub secret or local config.json."""
@@ -149,7 +148,14 @@ def main():
         "My auto-updated news and music playlist.",
     )
 
-    playlist = create_or_get_playlist(sp, user_id, playlist_name, playlist_description)
+    playlist_id = config.get("playlist_id")
+
+    if playlist_id:
+        print(f"Using playlist ID from config: {playlist_id}")
+        playlist = sp.playlist(playlist_id)
+    else:
+        playlist = create_or_get_playlist(sp, user_id, playlist_name, playlist_description)
+
     item_uris = build_playlist_items(sp, config)
 
     replace_playlist_items(sp, playlist["id"], item_uris)
