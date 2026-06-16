@@ -4,7 +4,7 @@ from spotipy.oauth2 import SpotifyOAuth
 
 load_dotenv()
 
-SCOPE = "playlist-modify-public playlist-modify-private user-read-private"
+SCOPE = "playlist-read-private playlist-modify-public playlist-modify-private user-read-private"
 
 auth_manager = SpotifyOAuth(
     client_id=os.getenv("SPOTIPY_CLIENT_ID"),
@@ -12,6 +12,7 @@ auth_manager = SpotifyOAuth(
     redirect_uri=os.getenv("SPOTIPY_REDIRECT_URI"),
     scope=SCOPE,
     open_browser=False,
+    show_dialog=True,
 )
 
 auth_url = auth_manager.get_authorize_url()
