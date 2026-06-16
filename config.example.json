@@ -1,9 +1,10 @@
 {
-  "playlist_name": "SpotifyDriveUpdater",
-  "playlist_description": "My auto-updated news and music playlist.",
+  "playlist_name": "My Jam",
+  "playlist_description": "Your Daily Drive on Demand.",
   "max_episodes_per_show": 1,
   "podcast_show_ids": [
-    "spotify_show_id_here"
+    "1Id0UxjLX4msbvofGl6uMX?si=e7cf30ce154c48a8",
+    "1mNsuXfG95Lf76YQeVMuo1?si=ca1c2d93778c46b1"
   ],
   "music_track_ids": [
     "spotify_track_id_here"

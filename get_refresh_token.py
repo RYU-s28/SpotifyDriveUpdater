@@ -1,44 +1,32 @@
 import os
-
 from dotenv import load_dotenv
 from spotipy.oauth2 import SpotifyOAuth
 
-SCOPES = "playlist-read-private playlist-modify-private playlist-modify-public user-read-private"
+load_dotenv()
 
+SCOPE = "playlist-modify-public playlist-modify-private user-read-private"
 
-def main():
-    load_dotenv()
+auth_manager = SpotifyOAuth(
+    client_id=os.getenv("SPOTIPY_CLIENT_ID"),
+    client_secret=os.getenv("SPOTIPY_CLIENT_SECRET"),
+    redirect_uri=os.getenv("SPOTIPY_REDIRECT_URI"),
+    scope=SCOPE,
+    open_browser=False,
+)
 
-    client_id = os.getenv("SPOTIPY_CLIENT_ID")
-    client_secret = os.getenv("SPOTIPY_CLIENT_SECRET")
-    redirect_uri = os.getenv("SPOTIPY_REDIRECT_URI")
+auth_url = auth_manager.get_authorize_url()
 
-    missing = [
-        key
-        for key, value in {
-            "SPOTIPY_CLIENT_ID": client_id,
-            "SPOTIPY_CLIENT_SECRET": client_secret,
-            "SPOTIPY_REDIRECT_URI": redirect_uri,
-        }.items()
-        if not value
-    ]
+print("\nOpen this URL in your browser:")
+print(auth_url)
 
-    if missing:
-        raise EnvironmentError(f"Missing environment variables: {', '.join(missing)}")
+print("\nAfter approving Spotify access, you may see a 'can't connect' page.")
+print("Copy the FULL redirect URL from the browser address bar.")
+print("It should start with http://127.0.0.1:8888/callback?code=...\n")
 
-    auth_manager = SpotifyOAuth(
-        client_id=client_id,
-        client_secret=client_secret,
-        redirect_uri=redirect_uri,
-        scope=SCOPES,
-        open_browser=True,
-    )
+redirect_response = input("Paste the full redirect URL here: ").strip()
 
-    token_info = auth_manager.get_access_token(as_dict=True)
+code = auth_manager.parse_response_code(redirect_response)
+token_info = auth_manager.get_access_token(code, as_dict=True)
 
-    print("\nCopy this value into your .env file or GitHub secret:\n")
-    print(f"SPOTIFY_REFRESH_TOKEN={token_info['refresh_token']}")
-
-
-if __name__ == "__main__":
-    main()
+print("\nCopy this refresh token into your .env and GitHub Secrets:\n")
+print("SPOTIFY_REFRESH_TOKEN=" + token_info["refresh_token"])
