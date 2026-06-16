@@ -1,0 +1,10 @@
+{
+  "playlist_name": "SpotifyDriveUpdater",
+  "podcast_show_ids": [
+    "replace_with_spotify_show_id"
+  ],
+  "music_track_uris": [
+    "spotify:track:replace_with_track_uri"
+  ],
+  "episodes_per_show": 1
+}
